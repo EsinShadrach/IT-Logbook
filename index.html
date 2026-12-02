@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantech SIWES Logbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a student's industrial training logbook, filled from real project history
+   IDEA the green ITF/SIWES logbook: printed weekly sheets with ruled day rows, a red margin and a supervisor box
+   PICTURE a 24-week ribbon of every working day, coloured by project, with public holidays struck through
+   COLOUR logbook green band, white ruled sheets on stone, red margin rule; one hue per project in the ribbon
+   TYPE Archivo 800 for headings + Public Sans for entries
+   LAYOUT green cover band with title, date control and counts; ribbon full width beneath; then one sheet per week. Phone: same order, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#e6e7e2,#0e1611);--sheet:light-dark(#ffffff,#16211a);--ink:light-dark(#18201b,#e8ede9);--mute:light-dark(#5b645e,#a2ada6);--rule:light-dark(#d5e1ea,#26352c);--margin:light-dark(#d0343a,#e3646a);--green:#0b5d34;--green2:#0f7a45;--hol:light-dark(#fdecec,#3a1b1d);--edge:light-dark(#cfd3cc,#2b3a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"Public Sans",sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.cover{background:var(--green);color:#f2f7f3;padding:clamp(28px,4vw,56px) max(5vw,16px) 0}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+.cover h1{font-size:clamp(32px,5vw,50px);font-weight:800;text-wrap:balance}
+.cover p{margin:10px 0 0;color:#cfe3d6;max-width:60ch}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:flex-end}
+.ctl label{display:grid;gap:4px;font-size:14px;color:#cfe3d6}
+input[type=date]{font:16px "Public Sans",sans-serif;padding:9px 10px;min-height:44px;border-radius:8px;border:1px solid #6fae89;background:#0a4d2b;color:#fff;color-scheme:dark}
+button{font:600 15px "Public Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--edge);background:var(--sheet);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,[contenteditable]:focus-visible,a:focus-visible{outline:3px solid #f5b83d;outline-offset:2px}
+.cover button{background:#0a4d2b;color:#fff;border-color:#6fae89}
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:26px;padding:14px 0;border-top:1px solid #2f7d54}
+.stats div{font-size:14px;color:#cfe3d6}
+.stats b{display:block;font:800 26px Archivo,sans-serif;color:#fff;white-space:nowrap}
+.ribbonband{background:var(--green);padding:0 max(5vw,16px) 28px}
+.ribbon{background:#f7faf8;border-radius:12px;padding:16px 16px 12px;color:#18201b}
+.rb{display:grid;grid-template-columns:auto repeat(24,minmax(0,1fr));gap:3px}
+.rb .dl{font-size:13px;color:#5b645e;padding-right:6px;line-height:18px}
+.rb a{display:block;height:18px;border-radius:3px;text-decoration:none}
+.rb a.h{background:repeating-linear-gradient(135deg,#d0343a 0 3px,#fbe3e3 3px 6px)!important}
+.rb .wn{font-size:13px;color:#5b645e;text-align:center;line-height:20px;text-decoration:none}
+.rb .wn:hover{color:#000;text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px;color:#3d4640}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;padding:28px max(5vw,16px) 8px}
+.notes h2{font-size:22px;margin-bottom:8px}
+.notes ul{margin:0;padding:0;list-style:none}
+.notes li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--edge);font-size:15px}
+.notes li time{white-space:nowrap;font-weight:600;min-width:8.5em}
+.notes p{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.est{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:0 7px;border-radius:99px;border:1px solid var(--mute);color:var(--mute);margin-left:6px;line-height:20px;vertical-align:1px}
+.sheets{padding:20px max(5vw,16px) 64px;display:grid;gap:28px}
+.sheet{background:var(--sheet);border:1px solid var(--edge);border-radius:6px;max-width:1180px;width:100%;margin:0 auto;box-shadow:0 1px 0 var(--edge)}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;padding:18px 22px;border-bottom:2px solid var(--green2)}
+.sh h2{font-size:clamp(24px,3vw,32px)}
+.sh h2 small{display:block;font:600 15px "Public Sans",sans-serif;color:var(--mute);letter-spacing:0;margin-top:6px}
+.sh .pj{font-size:15px;font-weight:600}
+.sh .pj i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse}
+.days td,.days th{border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
+.days th{font-size:13px;font-weight:600;color:var(--mute);padding:8px 14px}
+.days td.when{width:8.5em;padding:12px 14px;border-right:2px solid var(--margin);white-space:nowrap}
+.days td.when b{display:block}
+.days td.when span{font-size:14px;color:var(--mute)}
+.days td.what{padding:12px 18px;line-height:28px;background-image:repeating-linear-gradient(transparent 0 27px,var(--rule) 27px 28px);background-position:0 12px}
+.days tr.hol td.what{background:var(--hol);font-weight:600;color:var(--margin)}
+[contenteditable]{border-radius:4px}
+[contenteditable]:hover{box-shadow:0 0 0 1px var(--edge)}
+.foot{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;border-top:2px solid var(--green2)}
+.foot>div{padding:14px 22px}
+.foot h3{font:700 14px "Public Sans",sans-serif;color:var(--mute);margin-bottom:4px;letter-spacing:0}
+.foot .sum{line-height:28px}
+.skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.skills span{font-size:13px;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--green2) 14%,transparent);color:var(--ink)}
+.sup{border-left:1px solid var(--rule)}
+.sup .line{height:28px;border-bottom:1px solid var(--rule)}
+.sup .sig{display:flex;gap:16px;margin-top:12px;font-size:13px;color:var(--mute)}
+.sup .sig span{flex:1;border-top:1px solid var(--mute);padding-top:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#18201b;color:#fff;padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:760px){.top,.notes,.foot{grid-template-columns:minmax(0,1fr)}.ctl{justify-content:flex-start}.sup{border-left:0;border-top:1px solid var(--rule)}}
+@media(max-width:600px){.days thead{display:none}.days tr{display:grid}.days td.when{width:auto;border-right:0;border-left:3px solid var(--margin);padding:10px 14px 0;display:flex;gap:8px;align-items:baseline}.days td.when b{display:inline}.days td.what{padding:4px 14px 12px}.rb{gap:2px}.rb .dl{font-size:11px;padding-right:3px}.rb .wn{font-size:0}.rb .wn:nth-child(4n+2){font-size:11px}.ribbon{padding:12px 10px}.sh{padding:14px 16px}.foot>div{padding:12px 16px}}
+@media print{body{background:#fff}.cover,.ribbonband,.notes,.acts,.toast{display:none}.sheets{padding:0}.sheet{break-after:page;border:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="cover">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Industrial training logbook</h1>
+    <p>Pantech Dynamics, Katampe, Abuja · Software engineering (web, cloud console and developer tools). One sheet per week, Monday to Friday, written from my commit history across the Pantech and Orbits repositories.</p>
+   </div>
+   <div class="ctl">
+    <label for="start">First Monday of training<input type="date" id="start" min="2025-01-06" max="2027-07-05"></label>
+    <button type="button" id="copyall">Copy all weeks</button>
+    <button type="button" id="reset">Undo my edits</button>
+   </div>
+  </div>
+  <div class="stats" id="stats"></div>
+ </div>
+</header>
+<div class="ribbonband"><div class="wrap"><div class="ribbon">
+ <div class="rb" id="rb"></div>
+ <div class="legend" id="legend"></div>
+</div></div></div>
+<section class="notes wrap">
+ <div>
+  <h2>Public holidays in this period</h2>
+  <ul id="hols"></ul>
+ </div>
+ <div>
+  <h2>Filling it in</h2>
+  <p>Change the first Monday above and every date, week range and holiday moves with it. A day that falls on a Nigerian public holiday is marked as one; holidays on a weekend move to the next working day, as the Federal Government usually declares.</p>
+  <p>Click any entry or weekly summary to reword it. Your changes stay in this browser. Copy a week to paste it elsewhere or to copy out by hand.</p>
+  <p>Entries tagged <span class="tag">added</span> cover orientation and wrap-up work that isn't in the git history: reword them to match what actually happened.</p>
+ </div>
+</section>
+<main class="sheets" id="sheets"></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const P={o:["Orientation","#7c847e"],w:["Pantech website","#1f8a4c"],c:["Pantech cloud console","#2b59c3"],d:["Docs and status page","#8e5cc4"],l:["Pantech CLI","#d97706"],b:["Orbits platform","#0e9fa6"],a:["Admin consoles","#b83280"],r:["Review and handover","#57534e"]};
+const W=[
+{t:"Orientation and setting up",s:"Settled in at Pantech Dynamics, learnt what the company sells and how the engineering team works, set up my machine and started the first project, the marketing website.",k:["Git and GitHub","Bun","Next.js 16","React 19","Tailwind CSS v4","Figma"],d:[
+["o*","Reported for resumption. Was introduced to the team and given an overview of Pantech Dynamics: bare-metal compute, virtual machines, enterprise networking and colocation from the Katampe, Abuja data centre."],
+["o*","Set up my development environment: Git, GitHub access to the organisation, Bun, Node.js and my editor. Read the team's contributor guides (AGENTS.md) on code style, commits and pull requests."],
+["o*","Studied the stack the products are built on: Next.js 16 App Router, React 19 Server Components, server actions and Tailwind CSS v4. Built small practice pages to understand server versus client rendering."],
+["o*","Walked through the Figma design files with the team and learnt how screens, colour tokens and components are handed from design to code, and how frames are referenced in commits."],
+["w","Created the pantech-web repository with create-next-app. Set up fonts, the brand theme and site metadata, added Prettier and formatted the codebase, and wrote a README for each top-level folder."]]},
+{t:"Building the marketing website",s:"Built the first version of the Pantech marketing site section by section from Figma, with a waitlist API, email templates and the sign-up and log-in screens.",k:["Component design","Zod validation","API route design","HTML email","Responsive layout"],d:[
+["w","Built the navigation bar, button variants and a shared components folder, then the hero section of the home page. Optimised the images and media used on the page."],
+["w","Built the arguments, products and pricing sections, the animated latency race section, and the facility, audience and founders sections. Added the closing section and footer and mounted every section on the page."],
+["w","Built a typed API route layer with Zod and added POST /v1/waitlist with JSON 404s for unknown paths. Separated site, server and contract code, then changed it to call the platform API instead of implementing it locally."],
+["w","Built the email templates and rebuilt the waitlist email from Figma. Added an Open Graph share image and restyled and repositioned the cookie banner to match the design system."],
+["w","Built the sign-up and log-in screens from Figma with an animated show-password toggle, redrew the sign-up art as vector so the clouds can move, and built /start, the private-beta waitlist page. Documented the architecture."]]},
+{t:"Starting the cloud console",s:"Split the console out into its own repository, built authentication and onboarding against the platform API, and laid down the design tokens, component kit and app shell the console is built from.",k:["Monorepo to multi-repo","Authentication flows","Design tokens","Reusable components","Recharts","cmdk"],d:[
+["c","Split the code into a Bun workspace with the website and the console as separate apps, then into two fully independent repositories. Set up standalone builds so each app can self-host without the workspace."],
+["c","Wired the console's authentication to the platform API: sign-up, log-in, refresh token, log-out and a whoami call that sends new users to create an organisation. Built a custom combobox component."],
+["c","Made onboarding carry answers through to its summary and made it responsive. Added the console's colour steps, motion utilities and two icon sheets, and the shared component kit every screen is built from."],
+["c","Built the signed-in console shell: sidebar, header and command palette (cmdk). Built the Overview page with Recharts and moved the dashboard into its own route group. Wrote down the server-first rule the screens follow."],
+["c","Built the instances list, the create-instance flow and the instance detail screen covering every state from provisioning to running. Renamed the form kit's callback props and shared the skeleton loader."]]},
+{t:"Console resource screens",s:"Built the screens for every cloud resource a customer manages, plus the internal admin waitlist screen and its deployment pipeline.",k:["Information architecture","Dialogs and forms","Docker Compose","GitHub Actions","Shell scripting"],d:[
+["c","Built the firewalls screens (list and create) and the images screens (list, detail and create). Moved the create-instance flow onto the shared accordion and summary components."],
+["c","Built the IP addresses screen and the VPC screens: address maps, list, detail, subnets and create. Extended the component kit for these screens and registered their child routes."],
+["c","Built the volumes screens (list, detail and create) and the snapshots screen, sharing one usage meter between instances and volumes."],
+["c","Redrew the dialogs as the designs' shell with a liquid-glass overlay. Built the firewall detail screen with its add-rule dialog, and attach, reserve and release on the IP addresses screen."],
+["a","Built the waitlist screen for the internal pantech-admin app. Wrote its deploy script and Docker Compose file and set up the GitHub Actions workflow that deploys it from the main branch."]]},
+{t:"Account, team and billing screens; performance",s:"Completed the account-side screens of the console and measured and improved its speed in a real browser.",k:["Role-based UI","Billing UX","Web performance","Code splitting","Benchmarking"],d:[
+["c","Built the team list, inviting a member, a member's page, and changing a member's role, revoking access and removing them. Shared the filter menu, chips and switch components."],
+["c","Built the billing overview: adding funds, auto top-up, payment methods, usage by resource and the full transaction list, plus how a suspended account looks."],
+["c","Built help and support tickets with a ticket's conversation; profile, organisation and notification settings; the account menu in the header; and the platform status view. Added take and restore snapshot dialogs."],
+["c","Added bun run bench, a real-browser benchmark. Used it to load the command palette and charts after the page, preload deferred chunks after load, split the account menu popup, and shorten the page entrance to 160ms."],
+["c","Upgraded Next.js and fixed the session cookie's Secure flag to follow the request rather than NODE_ENV. Added the Nigerian phone number, US address and flags to the website footer."]]},
+{t:"Wiring the console to the platform API",s:"Connected payments, onboarding and the instance lifecycle to the real backend, and built developer tooling to see every server call.",k:["Stripe","Flutterwave","Server actions","Developer tooling","Async operations","API documentation"],d:[
+["c","Set up an HTTPS development server. Made onboarding create the organisation and then verify a card, taking cards through both Stripe and Flutterwave. Sent accounts with no organisation to onboarding."],
+["c","Built a development network inspector that shows every call the server makes to the platform API, with raw responses and copyable JSON. Wrote a playbook and scripts for wiring new endpoints."],
+["c","Wired instance actions to the API: start, stop, reboot, power off and destroy from the list and the instance page, following each through its operation until it finishes. Added filters by status, size and image."],
+["c","Listed and took instance snapshots, wired rebuild, and added confirm dialogs that wait on the request plus page auto-refresh. Recorded the instance-lifecycle gaps I found for the backend team."],
+["c","Trimmed redundant comments across the codebase. Fixed duplicate renders and endless polling, and shared one operation watcher and its step markers across screens."]]},
+{t:"Volumes, firewalls and snapshots on live data",s:"Moved volumes, firewalls, snapshots, the overview, profile and team onto live data, and packaged the devtools panel for reuse.",k:["API contracts","Security groups","Data fetching","npm packaging","Session handling"],d:[
+["c","Wrote the contracts, client and actions for the volumes API. Built the real volumes list, volume page, create flow and attach, and the instance Storage tab. Recorded the volume API gaps."],
+["c","Rebuilt firewalls to work the way AWS security groups do, with inbound and outbound rules on their own pages and changing which firewall an instance uses. Fixed filtering and empty-rule bugs."],
+["c","Made the Overview read live figures from the dashboard summary and real instances. Listed the organisation's real snapshots with detail and restore pages, and added volume snapshots."],
+["c","Moved the devtools panel into its own package, next-server-devtools, and added a waterfall view. Built a small demo app to try it outside the console."],
+["c","Made the profile screen read and save the real person, listed real team members and invites, and let the API own the onboarding flow. Required personal details before continuing and restyled session restore."]]},
+{t:"Billing, cards and Google sign-in",s:"Finished billing on live data, added Google sign-in and session refresh, and added spend charts to the overview.",k:["Payments","OAuth (Google)","Currency formatting","Data visualisation","Empty states"],d:[
+["c","Built transactions from the billing ledger and listed saved cards, making one the default, removing one and adding funds with a saved card. Coloured debits and credits in recent activity."],
+["c","Priced plans from the organisation's catalogue with exact hourly prices and followed the instance order before the build. Recorded the ledger, card and plan-catalogue gaps for the backend."],
+["c","Added Continue with Google on log-in and sign-up, and sessions that refresh through the API's browser endpoints. Removed GitHub sign-in."],
+["c","Made money follow the organisation's currency, showed created dates on every list, built one shared empty state and custom not-found pages, and picked state and city from the chosen country."],
+["c","Added charts to the Overview and finished the metrics tab, with compute spend, runway and projected spend. Required accepting the terms at sign-up and create-organisation."]]},
+{t:"New marketing site and the status page",s:"Started the redesigned marketing site with scroll-driven animation and live maps, and built the public status page on Grafana.",k:["Scroll animation","Map tiles (OpenStreetMap)","Grafana Cloud","CI/CD","Performance"],d:[
+["w","Started pantech-web-new, the redesigned marketing site: built the navbar and a scroll-driven server-rack sequence in the hero."],
+["w","Built the black section of the home page with bubbles rising in pipes and pulses running along a circuit into a chip, and the footer with a live map at each address from OpenStreetMap through OpenFreeMap."],
+["d","Built the staging status page and wired it to Grafana Cloud's synthetic checks. Wired the console to the status data and removed its mock data."],
+["w","Built the products pages for virtual machines and dedicated servers, the pricing calculator, the contact form sending to the platform API with a thank-you state, the team section and the legal pages."],
+["w","Made the site lighter, from the hero model to the maps, fixed sideways scrolling on narrow phones, and set up CI to deploy to production on every push to main."]]},
+{t:"Networking in the console; the docs site",s:"Added dark mode and full VPC networking to the console, and set up the documentation site.",k:["Networking (VPC, subnets, ACLs)","Theming","Content structure","End-to-end testing","CSV export"],d:[
+["c","Added dark and light mode and an SSH key dialog. Renamed firewalls to security groups throughout, including URLs, and let one card's missing data blank that card instead of the page."],
+["d","Set up the structure of the documentation site (pantech-docs) with light and dark themes. Changed the copy on the docs and website to say Africa instead of Abuja/Nigeria."],
+["c","Wired VPCs and subnets to the networks API, with subnet firewall rules as the network ACL. Let users pick region and kind at create and launch VMs into a VPC subnet."],
+["c","Added public IPs and port forwarding for VMs in a VPC, and instance pages for them. Verified subnet ACL rules end to end after a backend fix and documented the cases that still failed."],
+["c","Collapsed the sidebar to an icon rail, exported invoices and transactions as CSV, moved Flutterwave into an in-page frame, renamed instances to virtual machines and split tags into key and value fields."]]},
+{t:"Security and the in-browser VM console",s:"Added two-factor sign-in, an in-browser VM console and a staging gate, and wrote user guides for every console flow.",k:["TOTP two-factor auth","noVNC","Error handling","Technical writing","UX copy"],d:[
+["c","Built the notifications settings and an animated success state for a completed payment, confirmed before charging a card, and told a timeout, an outage and a lost connection apart in error messages."],
+["c","Added two-factor sign-in with an authenticator app and changing a password through a reset email from the profile. Moved account deletion from the organisation to the account."],
+["c","Drew the VM console in the browser over noVNC and taught it to read framebuffer consoles, Debian's VGA font and Rocky Linux prompts as text. Downloaded generated SSH keys as soon as they are created."],
+["d","Gated staging behind a shared access code, grouped images by distro with a version switcher, handed the status page to pantech-status and redesigned it as an overview and a history calendar."],
+["d","Wrote quickstarts and guides in the docs for every console flow, with a tabs block and per-OS mount steps for volumes. Kept the sidebar's scroll position across pages."]]},
+{t:"Support tickets, API keys and the first CLI",s:"Finished tickets, resizing and API keys in the console, then started the Pantech command-line tool in Go.",k:["Go","PKCE sign-in","OS keychains","CLI design","API keys"],d:[
+["c","Wired support tickets to the platform API, named ticket pages in the header with a loading state, and previewed the security step in onboarding."],
+["c","Wired VM resize and the Needs attention list to the API, showed each VM's public IP in the table, named a static IP's VPC, and redacted API keys in the devtools panel."],
+["c","Wired organisation API keys to the platform API and wrote the API keys guide in the docs. Added a back link to child pages."],
+["l","Started the Pantech CLI in Go. Built sign-in through the console: the user approves in the browser and the key reaches the CLI by a one-time code with a PKCE check, stored in the system keychain."],
+["l","Built the CLI's VM and SSH key commands, including SSH to a VM's address, and its output design: quiet columns, detail views and stepped progress. Added CLI sign-in approval to the console."]]},
+{t:"Releasing the CLI; the API reference",s:"Shipped the CLI with an installer, upgrades and a changelog, and built the interactive API reference in the docs.",k:["Release engineering","Nginx","Changelogs","OpenAPI","Docs tooling"],d:[
+["l","Set up the release workflow: build on GitHub, publish on our own server, with each version carrying its own installer. Served the installer and release archives from Nginx on the website."],
+["l","Added pantech upgrade and a notice when a newer version is out, a staging build for testing, and a changelog backfilled to v0.1.0. Documented the sign-in protocol."],
+["l","Fixed review findings in vm ssh, firewall rules, subnets and database password reset, switched tests to documentation addresses and released v0.1.6. Published the CLI guide and changelog in the docs."],
+["d","Built the API reference in the docs: a Try it panel, operation headers, cURL and Go samples quoted safely, and a brief derived from the API contract."],
+["d","Added CI to the docs (typecheck, lint, link check and build on every pull request), fixed search to offer only reachable pages, and sped pages up with class-based highlighting and caching."]]},
+{t:"The Orbits website; roles in the console",s:"Was moved onto Orbits, the company's app-hosting platform, and built its marketing site, while adding role-based access to the Pantech console.",k:["SVG animation","Design tokens from Figma","Role-based access control","Date pickers"],d:[
+["b","Was introduced to Orbits, Pantech's platform for deploying web apps. Set up the site's foundation, took the colour tokens from Figma's variables, and built the navbar, footer and light/system/dark switch."],
+["b","Built the hero with a live deploy card and frameworks row, Features with custom icons, How it works with scroll reveals, DNS Manager, Coming soon and Pricing."],
+["b","Built the sky call-to-action with animated birds flying side-on, drifting clouds and the wordmark, turning to dusk in dark mode, and an Orbit mark that draws itself on."],
+["c","Added roles to the Pantech console: hid infrastructure and billing controls from Viewers, gave Admins billing, said which role an invite refusal needs, and sent invitees past onboarding's org and card steps."],
+["a","Published the databases page on the website. In the admin console, kept it out of search engines, added status-page incidents and replaced browser date inputs with our own pickers. The status page now reads incidents."]]},
+{t:"The Orbits web app on sample data",s:"Built the Orbits dashboard screens on sample data behind a switch, and fixed bugs in the Pantech console.",k:["App architecture","Stub and live data","Mobile layouts","Bug fixing","Kubernetes UI"],d:[
+["b","Built the Orbits sign-in and onboarding screens, a 404 page, a mobile nav sheet and the Products menu, and gave the web app its own theme and fonts."],
+["b","Built the team overview, its shell and the top bar's menus, made the app behave on phones, and shared the icon set and small UI helpers."],
+["b","Built the Deployments, Activity, Domains, Usage, Members and Integrations screens on sample data, with the platform API stubbed behind a contracts/server split."],
+["b","Added a Data switch that splits each area into sample and live calls. Fixed Pantech console VM bugs (console wait, retry, image, sorting, filters) and a login redirect loop."],
+["c","Marked Kubernetes and load balancers as beta, fixed the create-cluster page and offered only VPC clusters, merged staging, and keyed the admin console's read cache by schema."]]},
+{t:"Orbits on the live API",s:"Moved the Orbits dashboard onto the live API, wrote seven starter templates and worked on the backend that builds projects from them.",k:["API client design","GitHub integration","SvelteKit","Go backend services","Build pipelines"],d:[
+["b","Added the platform API client and a devtools panel. Signed in through the API and read teams, members and invites, answering team pages from /me."],
+["b","Keyed projects by slug and read them from the API. Imported a GitHub repository into a new project, linked the repository and branch, and read and changed environment variables, including dropping in a .env file."],
+["b","Read and changed project and team settings and the GitHub integration through the API, wired deployments, linked commit SHAs to their provider, and added project-not-found pages."],
+["b","Started the templates: seven starters (admin dashboard, marketing site, docs site, blog and events page in SvelteKit, portfolio and store) with manifests, a catalogue and CI."],
+["b","Backend: created projects from templates, created GitHub repositories after the user approves Orbits on their personal account, deployed static sites, Node servers, workers and containers. Deployed staging from CI."]]},
+{t:"Deployments, activity and logs",s:"Polished deployments with screenshots and link previews, then built the activity feed, runtime logs, observability and alerts.",k:["Open Graph","Event-driven design","Log querying","Alerting","Email templates"],d:[
+["b","Picked each project's accent colour out of its screenshot, showed a deployment's real link-preview tags with an Open Graph preview, and gave every build its address in SITE_URL."],
+["b","Streamed build logs, chose the production branch and pulled .env files. Retried safe API calls when the connection drops, and refused viewers' .env downloads plainly."],
+["b","Built the team activity feed from domain events on the backend and the Activity page from it, and the Logs page from the runtime logs, counting up to 10,000 entries. Handled sign-in email failures with a clear 503."],
+["b","Built the Observability page with production's requests, errors and latency. Wrote the design proposal for alerts: rules, an evaluator, and webhook and email notifications."],
+["b","Built alert rules with webhook and email notifications and wired them to the page. Sent the designed sign-in and team invite emails, and fixed a MySQL reserved-word column and a hung CI test."]]},
+{t:"Domains, usage and notifications",s:"Built domains and DNS, usage reporting and notifications, and refreshed the Orbits brand.",k:["DNS","Usage metering","ClickHouse","Responsive email","Infrastructure"],d:[
+["b","Built Domains on the API: the team's domains, DNS records, email and a project's domains, including a subdomain as its own Orbits DNS zone, with suggestions and clear failure messages for checks."],
+["b","Built GET /teams/{team}/usage with bandwidth recorded at the edge, the Usage pages and a row for deleted projects, showing bandwidth in MB and KB below a gigabyte."],
+["b","Built notifications from the activity feed, the overview stat tiles' bars from the API's series, Needs attention, sorting by last deploy, and Health on the project overview."],
+["b","Added deployment warnings for missing public variables and pages that break as they load. Sent welcome and new-device emails and made every email template fit a phone."],
+["b","Rolled out the new Orbits logo, a 1200×630 share image and a Templates page. On staging, restarted ClickHouse and Vector on config changes and made certificates wait for public DNS."]]},
+{t:"Insights packages, workflows and sandboxes",s:"Published analytics, feature-flag and workflow packages to npm, connected GitLab and Bitbucket, and built cloud sandboxes with a browser terminal.",k:["npm publishing","Feature flags","Durable workflows","WebSockets","xterm.js"],d:[
+["b","Built the Analytics and Speed Insights packages, published under the @useorbits npm organisation, with scripts served by the edge and beacons collected there. Built the Analytics pages."],
+["b","Built feature flags: the @useorbits/flags package, the API it reads from, and dashboard rules you can add and remove. Set up npm trusted publishing from CI."],
+["b","Connected GitLab and Bitbucket: connect, import and deploy. Wrote READMEs for each package covering custom events, beforeSend and framework components."],
+["b","Built durable workflows that Orbits runs a step at a time, the @useorbits/workflows package and the workflow run page. Built store-insights, a demo shop with a stock check, order follow-up and a flaky feed."],
+["b","Built sandboxes: the control-plane API, builder runtime and preview URLs, with a live terminal in the browser over WebSocket (xterm.js) and ticket authentication."]]},
+{t:"Account settings, invoices and the founders credit",s:"Completed Orbits account management, invoice payment in the Pantech console and the founders credit application on the website.",k:["Account security","Invoicing","Monorepo detection","Image cropping","Object storage"],d:[
+["b","Wired Orbits account settings to the API: a real two-factor flow, sign-in methods, profile name and the teams list (PATCH /me), plus team notifications and API tokens."],
+["b","Built changing an account's email confirmed from the new address, username and time-zone preferences, and deleting an account, which first requires handing over any team with others in it."],
+["c","In the Pantech console: paid an open invoice, fixed invoice checkout in Safari, broke an invoice down by meter and resource, and showed a copyable organisation ID."],
+["b","Imported monorepos by finding apps in top-level folders and their package manager, served Next.js static exports as static sites, kept the build disk from filling, and suggested unused project names."],
+["w","Built the founders credit application on the website for the AltSchool partnership, with its link preview. Built avatar drop, crop and upload on Orbits, stored in the media bucket."]]},
+{t:"The Orbits staff admin console",s:"Built the internal staff console for Orbits from scratch, tested it end to end and wired every area to the staff API.",k:["Admin tooling","End-to-end testing","Trust and safety","Audit logs","Integrations"],d:[
+["a","Set up orbits-admin as its own Next.js app with Figma's tokens, fonts and icons: the shell, top bar, sidebar, staff roles, and staff sign-in with Google and a two-step code."],
+["a","Built Overview and search, Customers (teams, people, projects, view-as), Deployments with build logs and takedowns, Domains and DNS zones, Build infrastructure, and Billing."],
+["a","Built Trust and safety, Communication, Data requests, Usage limits, Product, Staff and security with an audit log, and Platform settings. Added end-to-end tests."],
+["a","Wired every admin area to the staff API, from Overview and Search to Teams, People, Billing, Regions and Trust and safety, with a paged audit log and CSV export."],
+["b","On the Orbits app: Contact support and Report abuse pages, Slack, Microsoft Teams and webhook integrations, staff banners and incidents, and the Staff access log. Removed Pantech names from Orbits."]]},
+{t:"CLI distribution, billing and the website",s:"Shipped the Orbits CLI through npm and Homebrew, added paid plans to Orbits and made a release of the Pantech console.",k:["GoReleaser","Homebrew","Stripe subscriptions","DNS UI","Release management"],d:[
+["b","Published the Orbits CLI on npm as @useorbits/cli with a Homebrew tap, releasing v0.1.1 to v0.1.5 with GoReleaser and installing on macOS without the Gatekeeper prompt."],
+["b","Restyled the Orbits docs and documented installing the CLI. Built Orbits billing: Free and Pro plans paid by card through Stripe, Pro by the year, and the Free plan banner."],
+["c","Built previews and calmer zone and domain pages for DNS and domains in the Pantech console."],
+["w","On the website: rewrote the hero to say what we sell, put customer logos along the opening screen, showed our NDPC registration in the footer and built a partners page."],
+["c","Fixed the checkout frame ending on refused to connect, explained the AI agent on the create-VM form, added a first-boot countdown and the SSH command for running VMs, and fixed refresh. Released it."]]},
+{t:"Object storage and the blog",s:"Redesigned object storage in the console and built the company blog: the public pages, a writers' editor and its API.",k:["NestJS","Prisma","MySQL","SEO","Content editing"],d:[
+["c","Redesigned the object storage list and bucket pages on the console's patterns, with a slide-in file details sheet and new button sizes and variants."],
+["c","Moved Connect to its own bucket tab, fixed the traffic chart labels and tab widths, reworked custom domains and showed the organisation-wide public-access block on permissions."],
+["b","Built the Orbits status page and the edge pages: a waking page with a countdown in the edge's look and the new Orbits mark."],
+["w","Built the blog on the website with a share image made from each post, and added a sitemap and robots.txt for search engines."],
+["w","Built pantech-blog, the editor where posts are written and submitted for review, on the blog API (NestJS, Prisma, MySQL) with post bodies as blocks, untitled drafts and sign-in."]]},
+{t:"Review, documentation and handover",s:"Wrapped up: sped up the docs, tidied and documented my projects, handed them over and prepared my training report.",k:["Documentation","Code review","Handover","Report writing"],d:[
+["d","Sped up the docs: fetched the search index once the page is idle, prefetched a result's whole page and rendered only the page being served. Made Orbits API timeouts name the call they stopped."],
+["r*","Reviewed my open work with the team, tidied leftover code and updated the READMEs and contributor guides in the repositories I worked on."],
+["r*","Handed over: walked the team through the console, CLI, Orbits and admin projects and listed the outstanding backend gaps I had documented."],
+["r*","Gathered material for my SIWES report: screenshots of the products, architecture notes and a summary of the tools and skills used."],
+["r*","Final review with my industry-based supervisor. Completed and submitted the logbook for signing."]]}
+];
+const $=s=>document.querySelector(s);
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=(d,y)=>d.getDate()+" "+MON[d.getMonth()]+(y?" "+d.getFullYear():"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ISL={2025:[["03-31","Eid-el-Fitr"],["04-01","Eid-el-Fitr holiday"],["06-06","Eid-el-Kabir"],["06-09","Eid-el-Kabir holiday"],["09-05","Eid-el-Maulud"]],
+2026:[["03-19","Eid-el-Fitr"],["03-20","Eid-el-Fitr holiday"],["05-27","Eid-el-Kabir"],["05-28","Eid-el-Kabir holiday"],["08-25","Eid-el-Maulud"]],
+2027:[["03-09","Eid-el-Fitr",1],["03-10","Eid-el-Fitr holiday",1],["05-17","Eid-el-Kabir",1],["05-18","Eid-el-Kabir holiday",1],["08-16","Eid-el-Maulud",1]]};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+function holidays(y){
+ const H={},put=(d,n,e)=>{H[key(d)]={n,e:!!e}};
+ const ea=easter(y);put(add(ea,-2),"Good Friday");put(add(ea,1),"Easter Monday");
+ for(const[md,n,e]of ISL[y]||[])put(parse(y+"-"+md),n,e);
+ for(const[m,d,n]of[[0,1,"New Year's Day"],[4,1,"Workers' Day"],[5,12,"Democracy Day"],[9,1,"Independence Day"],[11,25,"Christmas Day"],[11,26,"Boxing Day"]]){
+  let dt=new Date(y,m,d);if(dt.getDay()%6===0){do{dt=add(dt,1)}while(dt.getDay()%6===0||H[key(dt)]);put(dt,n+" (observed)")}else put(dt,n)}
+ return H}
+let edits={};try{edits=JSON.parse(localStorage.getItem("logbook-edits-v1")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("logbook-edits-v1",JSON.stringify(edits))}catch(e){}};
+let start;try{start=localStorage.getItem("logbook-start")}catch(e){}
+start=start||"2026-09-07";
+const txt=(i,j)=>{const k="e"+i+"-"+j;return k in edits?edits[k]:W[i].d[j][1]};
+const sum=i=>("s"+i) in edits?edits["s"+i]:W[i].s;
+let plan=[];
+function build(){
+ const s0=parse(start),HS={};
+ for(let y=s0.getFullYear();y<=s0.getFullYear()+1;y++)Object.assign(HS,holidays(y));
+ plan=W.map((w,i)=>{const mon=add(s0,i*7);return{mon,fri:add(mon,4),days:w.d.map((e,j)=>{const dt=add(mon,j);return{dt,code:e[0][0],gen:e[0].length>1,hol:HS[key(dt)]}})}});
+ const hl=plan.flatMap(p=>p.days.filter(d=>d.hol));
+ const last=plan[23].fri;
+ $("#stats").innerHTML=[["24","weeks"],[String(120-hl.length),"working days"],[String(hl.length),"public holiday"+(hl.length===1?"":"s")],[fmt(s0,1)+" – "+fmt(last,1),"training period"]].map(([b,l])=>"<div><b>"+esc(b)+"</b>"+esc(l)+"</div>").join("");
+ let rb='<span></span>'+plan.map((p,i)=>'<a class="wn" href="#week-'+(i+1)+'">'+(i+1)+"</a>").join("");
+ for(let j=0;j<5;j++){rb+='<span class="dl">'+DAY[j+1].slice(0,3)+"</span>"+plan.map((p,i)=>{const d=p.days[j],t=DAY[j+1]+" "+fmt(d.dt,1)+": "+(d.hol?d.hol.n:P[d.code][0]);return'<a href="#week-'+(i+1)+'" title="'+esc(t)+'" aria-label="'+esc(t)+'" class="'+(d.hol?"h":"")+'" style="background:'+P[d.code][1]+'"></a>'}).join("")}
+ $("#rb").innerHTML=rb;
+ $("#legend").innerHTML=Object.values(P).map(([n,c])=>'<span><i style="background:'+c+'"></i>'+esc(n)+"</span>").join("")+'<span><i style="background:repeating-linear-gradient(135deg,#d0343a 0 3px,#fbe3e3 3px 6px)"></i>Public holiday</span>';
+ $("#hols").innerHTML=hl.length?hl.map(d=>"<li><time>"+DAY[d.dt.getDay()].slice(0,3)+" "+fmt(d.dt,1)+"</time><span>"+esc(d.hol.n)+(d.hol.e?' <span class="est">estimated, awaiting FG declaration</span>':"")+"</span></li>").join(""):"<li>No public holidays fall on a weekday in this period.</li>";
+ $("#sheets").innerHTML=plan.map((p,i)=>{
+  const w=W[i],main=w.d.map(e=>e[0][0]).sort((a,b)=>w.d.filter(e=>e[0][0]===b).length-w.d.filter(e=>e[0][0]===a).length)[0];
+  const rows=p.days.map((d,j)=>'<tr class="'+(d.hol?"hol":"")+'"><td class="when"><b>'+DAY[j+1]+"</b><span>"+fmt(d.dt,1)+'</span></td><td class="what">'+(d.hol?"Public holiday: "+esc(d.hol.n)+(d.hol.e?" (date estimated)":""):'<span contenteditable="plaintext-only" spellcheck="true" data-k="e'+i+"-"+j+'">'+esc(txt(i,j))+"</span>"+(d.gen?'<span class="tag" title="Not in the commit history">added</span>':""))+"</td></tr>").join("");
+  return'<article class="sheet" id="week-'+(i+1)+'"><div class="sh"><h2>Week '+(i+1)+"<small>"+fmt(p.mon,p.mon.getFullYear()!==p.fri.getFullYear())+" – "+fmt(p.fri,1)+" · "+esc(w.t)+'</small></h2><div class="acts"><span class="pj"><i style="background:'+P[main][1]+'"></i>'+esc(P[main][0])+'</span><button type="button" data-copy="'+i+'">Copy week</button></div></div><table class="days"><thead><tr><th>Day and date</th><th>Description of work done</th></tr></thead><tbody>'+rows+'</tbody></table><div class="foot"><div><h3>Weekly summary</h3><div class="sum" contenteditable="plaintext-only" spellcheck="true" data-k="s'+i+'">'+esc(sum(i))+'</div><div class="skills">'+w.k.map(k=>"<span>"+esc(k)+"</span>").join("")+'</div></div><div class="sup"><h3>Industry-based supervisor\'s comments</h3><div class="line"></div><div class="line"></div><div class="line"></div><div class="sig"><span>Signature</span><span>Date</span></div></div></div></article>'}).join("");
+}
+function weekText(i){const p=plan[i];return"WEEK "+(i+1)+" ("+fmt(p.mon,1)+" – "+fmt(p.fri,1)+"): "+W[i].t+"\n\n"+p.days.map((d,j)=>DAY[j+1]+", "+fmt(d.dt,1)+"\n"+(d.hol?"Public holiday: "+d.hol.n:txt(i,j))).join("\n\n")+"\n\nWeekly summary: "+sum(i)+"\nSkills and tools: "+W[i].k.join(", ")}
+let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800)};
+async function copy(s,m){try{await navigator.clipboard.writeText(s);toast(m)}catch(e){toast("Your browser blocked copying here")}}
+$("#start").value=start;
+$("#start").addEventListener("change",e=>{if(!e.target.value)return;let d=parse(e.target.value);d=add(d,-((d.getDay()+6)%7));start=key(d);e.target.value=start;try{localStorage.setItem("logbook-start",start)}catch(x){}build()});
+$("#sheets").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;edits[k]=e.target.textContent;save()});
+$("#sheets").addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copy(weekText(+b.dataset.copy),"Week "+(+b.dataset.copy+1)+" copied")});
+$("#copyall").addEventListener("click",()=>copy(W.map((w,i)=>weekText(i)).join("\n\n\n"),"All 24 weeks copied"));
+$("#reset").addEventListener("click",e=>{const b=e.currentTarget;if(b.dataset.arm){edits={};save();build();b.textContent="Undo my edits";delete b.dataset.arm;toast("Original entries restored")}else{b.dataset.arm=1;b.textContent="Click again to confirm";setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent="Undo my edits"}},3000)}});
+build();
+if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
+}
+</script>
+</body>
+</html>
